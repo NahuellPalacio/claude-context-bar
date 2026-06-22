@@ -1,6 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { encodeProjectDir, parseUsageFromContent, detectLimit } from './transcript';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import {
+  encodeProjectDir,
+  parseUsageFromContent,
+  detectLimit,
+  findActiveTranscript,
+  readContext,
+} from './transcript';
 
 test('encodeProjectDir replaces non-alphanumerics, preserves case', () => {
   assert.equal(encodeProjectDir('c:\\Work'), 'c--Work');
@@ -29,4 +38,36 @@ test('detectLimit honors setting and auto heuristics', () => {
   assert.equal(detectLimit('auto', 'claude-opus-4-8[1m]', 5), 1_000_000);
   assert.equal(detectLimit('auto', 'claude-opus-4-8', 250000), 1_000_000);
   assert.equal(detectLimit('auto', 'claude-opus-4-8', 50000), 200_000);
+});
+
+test('findActiveTranscript matches workspace dir (case-insensitive) and picks newest', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ccb-'));
+  const projDir = path.join(root, 'c--Work');
+  fs.mkdirSync(projDir);
+  const older = path.join(projDir, 'old.jsonl');
+  const newer = path.join(projDir, 'new.jsonl');
+  fs.writeFileSync(older, JSON.stringify({ message: { model: 'claude-opus-4-8', usage: { input_tokens: 1, cache_read_input_tokens: 1, cache_creation_input_tokens: 1 } } }));
+  fs.writeFileSync(newer, JSON.stringify({ message: { model: 'claude-opus-4-8', usage: { input_tokens: 10, cache_read_input_tokens: 30000, cache_creation_input_tokens: 4000 } } }));
+  const future = new Date(Date.now() + 10000);
+  fs.utimesSync(newer, future, future);
+
+  const found = findActiveTranscript(root, 'c:\\Work');
+  assert.equal(found && path.basename(found), 'new.jsonl');
+
+  const ctx = readContext(root, 'c:\\Work', 'auto');
+  assert.deepEqual(ctx, { tokens: 34010, model: 'claude-opus-4-8', limit: 200000 });
+});
+
+test('findActiveTranscript falls back to global newest when no workspace match', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ccb-'));
+  const other = path.join(root, 'C--Users-x-Documents-Foo');
+  fs.mkdirSync(other);
+  const f = path.join(other, 's.jsonl');
+  fs.writeFileSync(f, JSON.stringify({ message: { model: 'claude-opus-4-8', usage: { input_tokens: 5, cache_read_input_tokens: 5, cache_creation_input_tokens: 5 } } }));
+  const found = findActiveTranscript(root, 'c:\\NoExiste');
+  assert.equal(found && path.basename(found), 's.jsonl');
+});
+
+test('readContext returns null when projectsRoot missing', () => {
+  assert.equal(readContext(path.join(os.tmpdir(), 'no-existe-ccb-xyz'), 'c:\\Work', 'auto'), null);
 });

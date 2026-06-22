@@ -64,3 +64,98 @@ export function detectLimit(
   }
   return 200_000;
 }
+
+export function findActiveTranscript(
+  projectsRoot: string,
+  workspacePath: string | undefined
+): string | null {
+  const candidates: string[] = [];
+
+  function collectJsonl(dir: string): void {
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      if (e.isFile() && e.name.endsWith('.jsonl')) {
+        candidates.push(path.join(dir, e.name));
+      }
+    }
+  }
+
+  // 1. Carpeta codificada del workspace (match case-insensitive).
+  if (workspacePath) {
+    const target = encodeProjectDir(workspacePath).toLowerCase();
+    let dirs: fs.Dirent[] = [];
+    try {
+      dirs = fs.readdirSync(projectsRoot, { withFileTypes: true });
+    } catch {
+      dirs = [];
+    }
+    const match = dirs.find(
+      (d) => d.isDirectory() && d.name.toLowerCase() === target
+    );
+    if (match) {
+      collectJsonl(path.join(projectsRoot, match.name));
+    }
+  }
+
+  // 2. Fallback: el .jsonl global más reciente.
+  if (candidates.length === 0) {
+    let dirs: fs.Dirent[] = [];
+    try {
+      dirs = fs.readdirSync(projectsRoot, { withFileTypes: true });
+    } catch {
+      return null;
+    }
+    for (const d of dirs) {
+      if (d.isDirectory()) {
+        collectJsonl(path.join(projectsRoot, d.name));
+      }
+    }
+  }
+
+  if (candidates.length === 0) {
+    return null;
+  }
+
+  let best: string | null = null;
+  let bestMtime = -Infinity;
+  for (const f of candidates) {
+    try {
+      const m = fs.statSync(f).mtimeMs;
+      if (m > bestMtime) {
+        bestMtime = m;
+        best = f;
+      }
+    } catch {
+      // ignorar archivos ilegibles
+    }
+  }
+  return best;
+}
+
+export function readContext(
+  projectsRoot: string,
+  workspacePath: string | undefined,
+  contextWindow: ContextWindowSetting
+): ContextInfo | null {
+  const file = findActiveTranscript(projectsRoot, workspacePath);
+  if (!file) {
+    return null;
+  }
+  let raw: string;
+  try {
+    raw = fs.readFileSync(file, 'utf8');
+  } catch {
+    return null;
+  }
+  const parsed = parseUsageFromContent(raw);
+  if (!parsed) {
+    return null;
+  }
+  const limit = detectLimit(contextWindow, parsed.model, parsed.tokens);
+  return { tokens: parsed.tokens, limit, model: parsed.model };
+}
