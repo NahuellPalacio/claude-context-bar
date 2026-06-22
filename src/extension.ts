@@ -24,13 +24,18 @@ function refresh(): void {
     const r = render(ctx);
     item.text = r.text;
     item.tooltip = r.tooltip;
+    // Tinte del texto por nivel de uso. VS Code no permite fondos arbitrarios
+    // en la status bar, pero sí cualquier color de texto (charts.* es theme-aware).
     if (r.level === 'error') {
-      item.backgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground');
+      item.color = new vscode.ThemeColor('charts.red');
     } else if (r.level === 'warning') {
-      item.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
+      item.color = new vscode.ThemeColor('charts.yellow');
+    } else if (r.level === 'normal') {
+      item.color = new vscode.ThemeColor('charts.green');
     } else {
-      item.backgroundColor = undefined;
+      item.color = undefined;
     }
+    item.backgroundColor = undefined;
   } catch {
     // El timer nunca debe lanzar.
   }

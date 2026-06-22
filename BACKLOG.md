@@ -4,10 +4,14 @@ Lista viva de mejoras y ajustes para iterar **sobre la marcha**, a medida que tr
 y vemos qué resulta más útil. Nada de esto bloquea el uso actual (v0.1.0 funcional).
 
 ## Ajustes de presentación / UX
-- [ ] **Umbrales de color afinados para 1M.** Hoy: verde <60%, amarillo 60–85%, rojo >85%
-      (heredado del statusline de terminal). En sesiones de 1M, 60% = ~600K tokens, así que
-      conviene que el amarillo/rojo arranquen más arriba. Idea: umbrales relativos al límite
-      o configurables (`claudeContextBar.warnPct` / `dangerPct`).
+- [x] **Color de la barra (tinte de texto).** HECHO: el texto/barra se pinta verde (<60%) /
+      amarillo (60–85%) / rojo (>85%) vía `statusBarItem.color` con `charts.green/yellow/red`
+      (theme-aware). Antes era gris en zona normal. Se quitaron los fondos
+      `errorBackground`/`warningBackground` (el spec los pedía, pero el usuario eligió tinte
+      de texto, "limpio y no invasivo").
+- [ ] **Umbrales afinados para 1M.** Siguen en 60%/85% (heredados del statusline de terminal).
+      En 1M, 60% = ~600K tokens, así que conviene que el amarillo/rojo arranquen más arriba.
+      Idea: umbrales relativos al límite o configurables (`claudeContextBar.warnPct` / `dangerPct`).
 - [ ] **Borde de color en 85% exacto.** `render.ts` usa `pct >= 85` (85% = rojo); el spec §2
       dice ">85%". Trivial: cambiar a `pct > 85` si queremos que 85% sea amarillo.
 - [ ] **Formato `1M` vs `1.00M`.** `formatTokens(1_000_000)` devuelve `"1.00M"`. El §2 muestra

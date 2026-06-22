@@ -5,6 +5,7 @@ out/**/*.map
 **/tsconfig.json
 **/.gitignore
 docs/**
+BACKLOG.md
 node_modules/**
 .git/**
 .superpowers/**
