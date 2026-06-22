@@ -1,0 +1,42 @@
+{
+  "name": "claude-context-bar",
+  "displayName": "Claude Context Bar",
+  "description": "Muestra el uso de contexto/tokens de Claude Code en la barra de estado de VS Code.",
+  "version": "0.1.0",
+  "publisher": "nahuel",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "repository": { "type": "git", "url": "local" },
+  "contributes": {
+    "configuration": {
+      "title": "Claude Context Bar",
+      "properties": {
+        "claudeContextBar.refreshIntervalMs": {
+          "type": "number",
+          "default": 2000,
+          "minimum": 500,
+          "description": "Cada cuántos ms se refresca la barra de contexto."
+        },
+        "claudeContextBar.contextWindow": {
+          "type": "string",
+          "enum": ["auto", "200k", "1m"],
+          "default": "auto",
+          "description": "Tamaño de la ventana de contexto. 'auto' lo deduce por la cantidad de tokens; poné '1m' si usás sesiones de 1M."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "node --test out/transcript.test.js out/render.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0",
+    "@vscode/vsce": "^2.24.0"
+  }
+}
