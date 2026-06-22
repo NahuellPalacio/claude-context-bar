@@ -38,3 +38,8 @@ test('render computes pct and level', () => {
   assert.equal(render({ tokens: 190000, limit: 200000, model: 'claude-opus-4-8' }).level, 'error');
   assert.equal(render({ tokens: 140000, limit: 200000, model: 'claude-opus-4-8' }).level, 'warning');
 });
+
+test('render tooltip includes transcript path when ctx.path is set', () => {
+  const r = render({ tokens: 100000, limit: 200000, model: 'claude-opus-4-8', path: '/x/y/s.jsonl' });
+  assert.match(r.tooltip, /s\.jsonl/);
+});

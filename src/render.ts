@@ -52,9 +52,12 @@ export function render(ctx: ContextInfo | null): RenderResult {
   const text =
     `$(pulse) ${prettyModel(ctx.model)}  ${bar} ${pct.toFixed(0)}% · ` +
     `${formatTokens(ctx.tokens)}/${formatTokens(ctx.limit)}`;
-  const tooltip =
+  let tooltip =
     'Claude Code — uso de contexto\n' +
     `Modelo: ${prettyModel(ctx.model)} (${ctx.model})\n` +
     `Tokens: ${ctx.tokens.toLocaleString('en-US')} / ${ctx.limit.toLocaleString('en-US')} (${pct.toFixed(1)}%)`;
+  if (ctx.path) {
+    tooltip += `\nTranscript: ${ctx.path}`;
+  }
   return { text, level, tooltip };
 }

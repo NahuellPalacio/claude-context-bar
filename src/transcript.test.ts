@@ -55,7 +55,11 @@ test('findActiveTranscript matches workspace dir (case-insensitive) and picks ne
   assert.equal(found && path.basename(found), 'new.jsonl');
 
   const ctx = readContext(root, 'c:\\Work', 'auto');
-  assert.deepEqual(ctx, { tokens: 34010, model: 'claude-opus-4-8', limit: 200000 });
+  assert.ok(ctx !== null);
+  assert.equal(ctx.tokens, 34010);
+  assert.equal(ctx.model, 'claude-opus-4-8');
+  assert.equal(ctx.limit, 200000);
+  assert.equal(path.basename(ctx.path!), 'new.jsonl');
 });
 
 test('findActiveTranscript falls back to global newest when no workspace match', () => {

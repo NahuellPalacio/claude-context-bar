@@ -6,6 +6,7 @@ export interface ContextInfo {
   tokens: number;
   limit: number;
   model: string;
+  path?: string;
 }
 
 export type ContextWindowSetting = 'auto' | '200k' | '1m';
@@ -157,5 +158,5 @@ export function readContext(
     return null;
   }
   const limit = detectLimit(contextWindow, parsed.model, parsed.tokens);
-  return { tokens: parsed.tokens, limit, model: parsed.model };
+  return { tokens: parsed.tokens, limit, model: parsed.model, path: file };
 }
