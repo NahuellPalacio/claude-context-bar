@@ -138,6 +138,12 @@ busca sola:
 
 `contributes.configuration`:
 - `claudeContextBar.refreshIntervalMs` (number, default `2000`): cada cuánto refresca.
+- `claudeContextBar.contextWindow` (`auto` | `200k` | `1m`, default `auto`): tamaño de la
+  ventana de contexto. **Descubierto en planificación:** el transcript guarda
+  `message.model` como `claude-opus-4-8` (sin `[1m]`), así que por debajo de 200K no se
+  puede distinguir 200K de 1M. En `auto` se usa la heurística del statusline
+  (`>200K → 1M`, si no `200K`); con `1m`/`200k` se fuerza. El usuario corre sesiones de
+  1M, por lo que probablemente use `1m`.
 
 Nada más en v1.
 
